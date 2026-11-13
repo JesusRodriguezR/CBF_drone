@@ -1,0 +1,29 @@
+{
+  "optitrack": {
+    "server": "169.254.112.181", "interface": "169.254.67.122",
+    "group": "239.255.42.99", "command_port": 1510, "data_port": 1511, "body_id": 26
+  },
+  "camera": {
+    "host": "aideck.local", "port": 5000,
+    "streamer_package": "~/Documents/Crazyflie/aideck-gap8-examples/nanocockpit/client/aideck_cpx_streamer",
+    "offset_body_m": [0.0, -0.003, 0.025],
+    "nominal_horizontal_fov_deg": 87.0,
+    "nominal_vertical_fov_deg": 87.0,
+    "calibration": null
+  },
+  "scene": {
+    "rows": [
+      {"name": "row 1", "marker_ids": [50641, 50644, 50750]},
+      {"name": "row 2", "marker_ids": [50713, 50749]}
+    ],
+    "auto_anchor_five_free_markers": true,
+    "ground_y_m": null,
+    "plant_spacing_m": 0.6,
+    "plant_height_m": 2.02610064
+  },
+  "unreal": {"port": 5006, "output": "/tmp/pimiento_unreal/render.rgba", "request_fps": 15},
+  "tracking_max_age_s": 0.25,
+  "clock_sync": {"max_uncertainty_ms": 20, "max_combined_uncertainty_ms": 30},
+  "camera_max_age_s": 5.0,
+  "render_timeout_s": 1.0
+}

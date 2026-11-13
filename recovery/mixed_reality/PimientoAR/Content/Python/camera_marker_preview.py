@@ -21,6 +21,8 @@ import cv2
 import numpy as np
 from vtk_plant_renderer import PlantRenderer
 
+PREVIEW_WINDOW = "Pimiento AR — live 3D plant overlay"
+
 
 def load_intrinsics(path, width, height):
     if path:
@@ -32,10 +34,14 @@ def load_intrinsics(path, width, height):
             raise RuntimeError("Calibration file needs camera_matrix and distortion_coefficients")
         return camera_matrix, distortion
 
-    # Approximate a moderate camera field of view. Use a calibration
-    # board before relying on metric position or camera-motion alignment.
-    focal = float(max(width, height))
-    return np.array([[focal, 0, width / 2], [0, focal, height / 2], [0, 0, 1]], dtype=np.float64), np.zeros((5, 1))
+    # Bitcraze's AI-deck monochrome camera module datasheet specifies 87°
+    # horizontal and vertical FOV. This gives a useful initial pinhole model;
+    # calibrate the assembled camera to account for lens distortion and crops.
+    fov_x = math.radians(87.0)
+    fov_y = math.radians(87.0)
+    focal_x = (width / 2.0) / math.tan(fov_x / 2.0)
+    focal_y = (height / 2.0) / math.tan(fov_y / 2.0)
+    return np.array([[focal_x, 0, width / 2], [0, focal_y, height / 2], [0, 0, 1]], dtype=np.float64), np.zeros((5, 1))
 
 
 class FloorPoseFilter:
@@ -165,10 +171,13 @@ def main():
         [args.marker_size / 2, -args.marker_size / 2, 0],
         [-args.marker_size / 2, -args.marker_size / 2, 0],
     ])
-    calibration_note = "CALIBRATED CAMERA" if args.calibration else "APPROXIMATE LENS — calibrate before trusting scale"
+    calibration_note = "CALIBRATED CAMERA" if args.calibration else "AI-DECK 87° FOV MODEL — calibrate for accurate registration"
     print("Crazyflie camera preview started (%dx%d). Stop plt_viewer before starting this viewer. "
           "Marker id 0, %.0f mm. Plant rises along marker normal. Q/Esc quits. " %
           (actual_width, actual_height, args.marker_size * 1000.0) + calibration_note)
+    cv2.namedWindow(PREVIEW_WINDOW, cv2.WINDOW_NORMAL | cv2.WINDOW_KEEPRATIO)
+    initial_scale = min(960.0 / actual_width, 720.0 / actual_height)
+    cv2.resizeWindow(PREVIEW_WINDOW, int(actual_width * initial_scale), int(actual_height * initial_scale))
 
     try:
         for gray_frame, _tof_frame, metadata in itertools.chain(((first_frame, _tof, first_metadata),), frames):
@@ -231,7 +240,7 @@ def main():
                             "image_size": [frame.shape[1], frame.shape[0]],
                         }
                         udp.sendto(json.dumps(packet, separators=(",", ":")).encode("utf-8"), ("127.0.0.1", args.udp_port))
-            cv2.imshow("Pimiento AR — live 3D plant overlay", frame)
+            cv2.imshow(PREVIEW_WINDOW, frame)
             key = cv2.waitKey(1) & 0xFF
             if key in (27, ord("q")):
                 break

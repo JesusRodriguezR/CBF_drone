@@ -17,8 +17,8 @@ excluded and should be regenerated.
 - `ros_workspace/src/ros_gz_crazyflie/`: complete active ROS source tree.
 - `external/crazyflie_simulation_models/crazyflie-simulation/`: local
   Crazyflie Gazebo model dependency used by `GZ_SIM_RESOURCE_PATH`.
-- `PROJECT_STATUS.md` and `summary.md`: project status and next-phase
-  mixed-reality proposal.
+- `PROJECT_STATUS.md` and `summary.md`: project status and mixed-reality progress.
+- `mixed_reality/README.md` and `mixed_reality/HANDOFF.md`: current Unreal/camera/OptiTrack setup and continuation state.
 
 The source repositories were based on these commits before local changes:
 
@@ -139,25 +139,29 @@ python3 tools/analyze_monitoring.py \
   --output-dir /tmp/monitoring_analysis
 ```
 
-## Planned UE/mixed-reality phase
+## Restore the Unreal mixed-reality prototype
 
-Do not install Unreal until storage and GPU setup are ready. The intended
-architecture is:
+The earlier plan/storage pause is superseded by a working local prototype.
+Unreal 5.1.1 is installed at `~/Unreal/UE_5.1.1`; its project and native bridge are
+in `recovery/mixed_reality/PimientoAR`. The external NanoCockpit package/source
+under `~/Documents/Crazyflie/aideck-gap8-examples` is an additional dependency.
 
-```text
-real drone + mocap → ROS 2 → Gazebo digital twin
-                         ↘ UE virtual crops
-real camera + UE render → image compositor → /crazyflie/camera/image_mixed
-```
+Follow [the active runbook](mixed_reality/README.md),
+[firmware rebuild instructions](mixed_reality/firmware/README.md), and
+[handoff](mixed_reality/HANDOFF.md). Generated Unreal binaries/caches, Saved logs,
+and clock-sync firmware images are ignored and need rebuilding on a clean setup.
+Preserve the source, uassets, configuration, and firmware endpoint files before
+moving this workspace; much of this newer work remains locally uncommitted.
 
-Keep one physics authority: Gazebo for simulation, the real drone for hardware
-flight. UE should initially be render-only. The preferred future layout is to
-keep ROS/Gazebo on Ubuntu and place Unreal Engine, UE projects, and asset caches
-on `/data` or a larger Linux partition. Verify the NVIDIA driver before UE
-installation. Do not resize dual-boot partitions without a backup and a fresh
-partition-layout check.
+The current local pipeline renders with Unreal and composites real video using
+OptiTrack timing. ROS mixed-image publication and Gazebo mirroring remain future
+integration. Keep the real drone authoritative for hardware motion and Gazebo
+for simulation; the rendering bridge does not issue flight commands.
 
-## Important omissions
+## Historical backup omissions (2026-11-08)
+
+The asset absence below describes the original backup only. The repository now
+contains the exported pimiento FBX files and Blender source.
 
 - No user-created Blender greenhouse assets were found under `/home/yisus`
   during this backup. The only `.blend` files found were the upstream

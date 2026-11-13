@@ -1,13 +1,18 @@
 # Crazyflie Gazebo Project Status
 
-**Status date:** 2026-10-28  
+**Status date:** 2026-11-13
 **Current platform:** ROS 2 Humble with Gazebo Fortress / Ignition Gazebo 6
 
-**Next planned direction:** mixed-reality photorealistic sensing using the real
-Crazyflie and mocap pose, Gazebo as the ROS/digital-twin layer, and Unreal
-Engine as the virtual-crop renderer.
+**Mixed-reality update:** the real Crazyflie camera + OptiTrack + Unreal renderer
+now works as a local prototype, with automatic clock mappings and frame-matched
+compositing. Start with [the runbook](mixed_reality/README.md) and
+[session handoff](mixed_reality/HANDOFF.md). The latest recovery check restored
+roughly 8 FPS and both clock locks after a USB Wi-Fi disconnect. Camera lens/mount
+calibration, exposure-event alignment, sustained reliability, and ROS/Gazebo
+integration remain pending. The simulation baseline below retains its earlier
+scope and validation history.
 
-## Current project position
+## Simulation baseline (2026-10-28)
 
 The project has a working simulated Crazyflie inspection pipeline in a greenhouse environment. The simulation launches successfully, the drone takes off under Gazebo's multicopter controller, and the odometry-driven finite-state machine (FSM) begins traversing the valid greenhouse aisles. The active ROS workspace also includes a configurable camera-network impairment layer and GUI for testing delayed, jittered, and lost image deliveries.
 
@@ -97,13 +102,13 @@ The current system is best described as an **odometry-based autonomous flight an
 - The full-bundle log is currently at `/tmp/perception_monitoring_full.csv` and is ephemeral; copy logs to a persistent experiment directory for later analysis.
 - The baseline perception node and analysis scripts are available, but multi-condition experiment results still need to be collected systematically.
 
-### Planned mixed-reality extension
+### Remaining ROS/Gazebo mixed-reality integration
 
-The next major phase is to fly the real Crazyflie inside the mocap sensing
-area and use the measured pose to drive both a Gazebo digital twin and an
-Unreal virtual camera. The real camera image will be combined with Unreal's
-virtual crop render and published as a mixed image for the existing perception
-pipeline.
+The standalone Unreal camera/render/compositor path is implemented and has been
+tested with the real camera and OptiTrack. The remaining integration is to mirror
+the measured pose into Gazebo/ROS and publish the mixed image for the existing
+perception pipeline. The following flow describes that intended ROS integration,
+not the current standalone implementation.
 
 Planned data flow:
 
@@ -129,17 +134,11 @@ digital twin but use UE for photorealistic rendering. UE should not introduce a
 second physics authority. The real drone should remain authoritative during
 hardware flights.
 
-Before setup resumes, storage should be reorganized. The current Ubuntu root
-has approximately 37 GB free and `/data` approximately 52 GB free. The planned
-layout is to keep ROS/Gazebo on Ubuntu and place the Unreal Engine installation,
-UE project, and asset cache under `/data` or a larger Linux partition. Do not
-resize or move dual-boot partitions without a backup and an explicit partition
-layout check.
-
-The other prerequisite is graphics support: NVIDIA hardware is present, but
-the NVIDIA driver was not active during the last check. Verify the driver
-before installing UE. Prefer a precompiled Linux Unreal build first; avoid a
-full source build until storage and GPU support are confirmed.
+The previous storage/GPU prerequisites are historical: Unreal 5.1.1 is installed
+at `~/Unreal/UE_5.1.1`, the driver/MOK setup was completed, and native Unreal
+rendering was exercised on this laptop. See the mixed-reality runbook for current
+setup, dependencies, and limitations; do not use the old free-space figures as
+current measurements.
 
 ## How to run the current system
 

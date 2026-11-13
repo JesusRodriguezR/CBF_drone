@@ -28,23 +28,22 @@ The complete one-aisle bundle was demonstrated with Gazebo, camera viewer, impai
 
 The project remains an odometry-driven autonomous flight and structured-observation prototype rather than a final perception-driven crop-inspection system. Camera-based navigation, temporal filtering, structure-aware inference, uncertainty calibration, adaptive viewpoint selection, and real Crazyflie validation remain future work.
 
-## Next planned phase: mixed reality
+## Mixed reality: working prototype (2026-11-13)
 
-The proposed next phase is to fly the real Crazyflie inside the mocap sensing
-area. Mocap will publish the real drone pose to ROS 2; Gazebo will mirror that
-pose as a digital twin, while Unreal Engine will render virtual crops from the
-matching camera viewpoint. The real camera image and UE virtual-crop render
-will then be composited into `/crazyflie/camera/image_mixed` for the existing
-perception and monitoring logger.
+The real AI-deck camera and OptiTrack CFbl pose now drive a native Unreal 5.1.1
+camera/plant renderer. Unreal returns transparent images that Python composites
+with the matching real camera frames. Two marker-anchored rows run parallel to
+OptiTrack +Z. Automatic NatNet/GAP8 clock mappings replace manual delay tuning.
+The TCP-only camera receiver reaches about 8 FPS in the recent checks.
 
-The intended architecture has one physics authority: Gazebo for simulation and
-the real drone for hardware flights. UE is initially a render-only virtual
-environment, not a second flight simulator. The first milestone is a stationary
-or slow-hovering drone, one calibrated UE crop asset, pose-synchronized
-rendering, and a correctly aligned mixed image.
+The user confirmed the system working after recovery from a USB Wi-Fi disconnect.
+Its underlying cause remains unknown; a receive-silence reconnect watchdog is in
+place. Physical lens/mount calibration, exposure-midpoint timing, long-duration
+reliability, real-scene occlusion, and ROS/Gazebo integration remain incomplete.
 
-Work is paused until storage is reorganized. Current free space is about 37 GB
-on Ubuntu root and 52 GB on `/data`; the preferred layout is ROS/Gazebo on
-Ubuntu and Unreal Engine, projects, and asset caches under `/data` or a larger
-Linux partition. The NVIDIA GPU is present but its driver was not active during
-the last check, so GPU setup must be verified before Unreal installation.
+The previous storage/GPU pause is superseded: Unreal is installed and rendering.
+Use [the active runbook](mixed_reality/README.md),
+[clock notes](mixed_reality/CLOCK_SYNC.md),
+[firmware guide](mixed_reality/firmware/README.md), and
+[handoff](mixed_reality/HANDOFF.md) to continue. Legacy ArUco/VTK paths are retained
+as history and are not the active rendering architecture.

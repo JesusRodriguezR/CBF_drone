@@ -2,8 +2,8 @@
 	"FileVersion": 3,
 	"EngineAssociation": "046492D0-B49B-4F8A-B325-9405670E540D",
 	"Category": "AR Prototype",
-	"Description": "Single pimiento plant webcam overlay prototype.",
-	"Modules": [],
+	"Description": "Unreal-rendered pimiento rows registered to the Crazyflie camera with OptiTrack.",
+	"Modules": [{"Name": "PimientoAR", "Type": "Editor", "LoadingPhase": "PostEngineInit"}],
 	"Plugins": [
 		{
 			"Name": "PythonScriptPlugin",
