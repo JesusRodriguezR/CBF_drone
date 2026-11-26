@@ -65,11 +65,14 @@ Use a separate material and collection for the shade layer:
 
 ## FBX import workflow
 
-Import these files:
+Import these repository-root files:
 
-- `UE_Exports/high_poly_pimiento_plant.fbx` — reusable UE plant asset
-- `UE_Exports/high_poly_pimiento_variants_5.fbx` — plant variation set
-- `UE_Exports/high_poly_pimiento_rows.fbx` — complete crop-row layout
+- `high_poly_pimiento_plant.fbx` — reusable UE plant asset
+- `high_poly_pimiento_variants_5.fbx` — plant variation set
+- `high_poly_pimiento_rows.fbx` — complete crop-row layout
+
+The rows export contains 200 plant meshes and measures approximately
+`19.98 × 4.05 × 2.22 m` at scale `1.0`.
 
 Assign the Unreal materials to the imported material slots. The FBX preserves the slots, but Blender’s procedural node graphs do not transfer directly.
 

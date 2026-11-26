@@ -24,6 +24,7 @@ import numpy as np
 from optitrack_scene import OptiTrack, AnchoredRows, camera_in_unreal
 from clock_sync import GapClock
 from cpx_tcp import ReliableCPXTCP
+from experiment_recording import ExperimentRecorder
 
 ROOT = Path(__file__).resolve().parents[3]
 HEADER = struct.Struct('<4sIIIQ')
@@ -140,6 +141,8 @@ def compose(background, rgba):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--config', default=str(ROOT/'unreal_scene.json'))
+    parser.add_argument('--record-dir', help='new experiment directory; never overwrite an existing run')
+    parser.add_argument('--condition', default='nominal', help='experimental condition label')
     parser.add_argument('--plant-height', type=float)
     parser.add_argument('--plant-spacing', type=float)
     parser.add_argument('--interface')
@@ -154,6 +157,7 @@ def main():
     parser.add_argument('--require-render', action='store_true', help='exit unsuccessfully unless Unreal returned nonempty plant imagery')
     args = parser.parse_args()
     config = json.loads(Path(args.config).read_text())
+    recorder = None
     for value, section, key in (
         (args.plant_height,'scene','plant_height_m'), (args.plant_spacing,'scene','plant_spacing_m'),
         (args.interface,'optitrack','interface'), (args.host,'camera','host'),
@@ -195,6 +199,8 @@ def main():
                      'gap_clock_uncertainty_ms','natnet_clock_uncertainty_ms','pose_target_host_s','pose_available',
                      'body_x_m','body_y_m','body_z_m','qx','qy','qz','qw'])
     try:
+        if args.record_dir:
+            recorder = ExperimentRecorder(args.record_dir,config,args.condition)
         if args.demo:
             rows.rows = [{'x':x,'y':0.,'z_min':0.,'z_max':1.2} for x in (-.65,.65)]
         else:
@@ -271,13 +277,14 @@ def main():
                 else:
                     request = camera_in_unreal(*pose,config['camera']['offset_body_m'])
                     request.update({'width':width,'height':height,'session':session,'frame_id':seq,
+                                    'source_time_s':mapped_time,
                                     'fx':float(lens.K[0,0]),'fy':float(lens.K[1,1]),
                                     'cx':float(lens.K[0,2]),'cy':float(lens.K[1,2]),
                                     'plants_cm':rows.plants_cm(),
                                     'plant_height_m':config['scene']['plant_height_m']})
                     send.sendto(json.dumps(request,allow_nan=False,separators=(',',':')).encode(),
                                 ('127.0.0.1',config['unreal']['port']))
-                    pending[seq] = (background,now)
+                    pending[seq] = (background,now,request,received)
                     while len(pending) > 32:
                         pending.popitem(last=False)
                     last_request = now
@@ -295,6 +302,8 @@ def main():
                 last_render = seq
                 paired = pending.pop(seq,None)
                 if paired and now-paired[1] <= config['render_timeout_s']:
+                    if recorder:
+                        recorder.record(seq,paired[0],rgba,paired[2],paired[3],paired[1],now)
                     last_composite = compose(paired[0],rgba)
                     display = last_composite.copy()
                     last_completed = now
@@ -349,6 +358,7 @@ def main():
             else:
                 time.sleep(.005)
     finally:
+        if recorder: recorder.close()
         if camera: camera.close()
         if tracking: tracking.close()
         send.close()
